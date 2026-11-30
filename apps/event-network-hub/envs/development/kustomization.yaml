@@ -3,11 +3,9 @@
 # Terraform-platform (member-accounts/development/main.tf,
 # module.event_network_hub_pod_identity: namespace = "development").
 #
-# TODO before the first sync — values that don't exist yet:
-#   - DB_HOST and DB_SECRET_ARN below: from `terraform output` in
-#     Terraform-platform/member-accounts/development
-#     (event_network_hub_db_host, event_network_hub_db_secret_arn) after
-#     networking_enabled and eks_enabled are switched on and applied.
+# DB_HOST and DB_SECRET_ARN are not here: they change whenever the database
+# is recreated, so externalsecret.yaml pulls them from Parameter Store
+# (written by Terraform-platform) instead.
 #
 # Image tags: <image>-<full commit sha> from event-network-hub's CI, which
 # pushes all three on every merge to main. Set all three to the same commit.
@@ -23,6 +21,7 @@ namespace: development
 
 resources:
   - ../../base
+  - externalsecret.yaml
 
 images:
   - name: backend
@@ -38,14 +37,14 @@ images:
 configMapGenerator:
   - name: backend-config
     literals:
-      # Database: modules/rds in Terraform-platform. The password is never
-      # here: the backend reads it from the RDS-managed secret through Pod
-      # Identity, and re-reads it after rotation.
-      - DB_HOST=REPLACE_WITH_event_network_hub_db_host
+      # Database: modules/rds in Terraform-platform. DB_HOST and
+      # DB_SECRET_ARN come from the event-network-hub-db Secret
+      # (externalsecret.yaml). The password is never in either: the backend
+      # reads it from the RDS-managed secret through Pod Identity, and
+      # re-reads it after rotation.
       - DB_PORT=5432
       - DB_NAME=event_network_hub
       - DB_USER=postgres
-      - DB_SECRET_ARN=REPLACE_WITH_event_network_hub_db_secret_arn
       - DB_SSLMODE=require
       # Files: modules/s3 in Terraform-platform (event_network_hub_bucket).
       - S3_BUCKET=event-network-hub-development

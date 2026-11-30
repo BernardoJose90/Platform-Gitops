@@ -40,6 +40,11 @@ spec:
           envFrom:
             - configMapRef:
                 name: backend-config
+            # DB_HOST and DB_SECRET_ARN, synced from Parameter Store by
+            # External Secrets Operator (envs/<env>/externalsecret.yaml).
+            # Not optional: the pod waits to start until ESO has created it.
+            - secretRef:
+                name: event-network-hub-db
           env:
             - name: GOTENBERG_URL
               value: http://gotenberg:3000
