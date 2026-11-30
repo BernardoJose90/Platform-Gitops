@@ -42,3 +42,12 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
+        # Argo CD doesn't re-attempt a failed sync of the same commit on its
+        # own. On a fresh cluster the first sync can fail because a platform
+        # CRD (ESO's ExternalSecret) isn't installed yet; retry until it is.
+        retry:
+          limit: 10
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 5m
