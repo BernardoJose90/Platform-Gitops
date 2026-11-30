@@ -10,6 +10,8 @@ spec:
     # Argo CD's own chart (platform/argocd/argocd.yaml). Add each add-on's
     # Helm repo here as it is introduced; anything not listed is blocked.
     - https://argoproj.github.io/argo-helm
+    # External Secrets Operator (platform/argocd/external-secrets.yaml).
+    - https://charts.external-secrets.io
   destinations:
     - namespace: '*'
       server: https://kubernetes.default.svc
