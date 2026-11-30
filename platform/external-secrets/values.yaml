@@ -1,0 +1,21 @@
+# Helm values for the external-secrets chart (platform/argocd/external-secrets.yaml).
+#
+# Mostly chart defaults. The one thing pinned on purpose is the controller's
+# service account name: Terraform-platform's Pod Identity association
+# (module.external_secrets_pod_identity) matches it by exact string, so a
+# future chart default change must not silently rename it.
+
+serviceAccount:
+  create: true
+  name: external-secrets
+
+# One replica is enough for development: if the controller is down, existing
+# Secrets stay as they are, only refreshes pause. Raise for production.
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

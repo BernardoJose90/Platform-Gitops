@@ -22,7 +22,7 @@ platform/                       Cluster add-ons, one folder each (Helm values + 
 ├── crossplane/                 Crossplane core
 ├── crossplane-providers/       AWS providers and composition functions
 ├── crossplane-compositions/    The platform's APIs (XRDs + Compositions)
-├── external-secrets/           AWS Secrets Manager → Kubernetes Secrets
+├── external-secrets/           AWS Parameter Store / Secrets Manager → Kubernetes Secrets
 ├── aws-load-balancer-controller/  Ingress → ALB
 ├── karpenter/                  Node autoscaling (AWS side is in Terraform-platform)
 ├── cert-manager/               TLS certificates (optional if ACM is used)
