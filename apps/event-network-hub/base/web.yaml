@@ -1,7 +1,10 @@
-# The frontend image today is the Vite dev server (frontend/Dockerfile runs
-# `npm run dev`), which proxies /api to the backend. Fine for development;
-# before staging/production, build static files and serve them from a
-# small web server instead.
+# The frontend: the app repo's frontend/Dockerfile "runtime" target, which
+# is the built static files served by nginx (nginx-unprivileged, uid 101,
+# port 8080). nginx also proxies /api to the backend Service, so the browser
+# only ever talks to one origin (frontend/nginx.conf).
+#
+# The Service keeps port 5173 (the old Vite dev server's) so the
+# port-forward command and APP_PUBLIC_URL in envs/development don't change.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,8 +24,8 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000 # the node user in node:*-alpine
-        runAsGroup: 1000
+        runAsUser: 101 # the nginx user in nginx-unprivileged
+        runAsGroup: 101
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -30,26 +33,37 @@ spec:
           image: web
           ports:
             - name: http
-              containerPort: 5173
-          env:
-            - name: VITE_API_PROXY_TARGET
-              value: http://backend:8000
+              containerPort: 8080
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /
               port: http
             periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
           resources:
             requests:
-              cpu: 50m
-              memory: 256Mi
+              cpu: 10m
+              memory: 32Mi
             limits:
-              memory: 512Mi
+              memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false
-            # Not read-only: the dev server writes its cache under node_modules.
-            readOnlyRootFilesystem: false
+            # nginx only writes its pid file and request-body temp files,
+            # both under /tmp (the emptyDir below).
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
