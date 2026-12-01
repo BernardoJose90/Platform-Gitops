@@ -5,7 +5,8 @@
 #              startup and the background jobs (notifications, help desk
 #              outbox) in the same process, so there is no separate worker or
 #              migrations Job.
-#   web        The frontend. Proxies /api to the backend.
+#   web        The frontend: static files served by nginx, which also
+#              proxies /api to the backend.
 #   gotenberg  PDF conversion, with the fonts the spreadsheets use.
 #
 # The database and bucket are owned by Terraform-platform (modules/rds,
