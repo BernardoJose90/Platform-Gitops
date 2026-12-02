@@ -16,9 +16,9 @@ Argo CD watches this repository and keeps the clusters matching it.
 bootstrap/                      One-time install of Argo CD + the root Application
 argocd/
 ├── projects/                   AppProjects: what platform and apps may deploy, and where
-└── applicationsets/            Generates one Application per apps/<app>/envs/<env>
+└── applicationsets/            Generates one Application per apps/<app>/overlays/<env>
 platform/                       Cluster add-ons, one folder each (Helm values + extra manifests)
-├── argocd/                     Argo CD's own config (it manages itself after bootstrap)
+├── argocd/                     Watched by the root Application: one Application per file (see below)
 ├── crossplane/                 Crossplane core
 ├── crossplane-providers/       AWS providers and composition functions
 ├── crossplane-compositions/    The platform's APIs (XRDs + Compositions)
@@ -35,11 +35,39 @@ apps/
 └── event-network-hub/
     ├── base/                   Same in every environment: api, worker, web, gotenberg, migrations
     │   └── claims/             Crossplane requests for this app's own cloud resources
-    └── envs/                   Per-environment overlays: image tags, replicas, config, secrets
+    └── overlays/               Per-environment overlays: image tags, replicas, config, secrets
         ├── development/        The folder name is the namespace
         ├── staging/
         └── production/
 ```
+
+## How Argo CD finds everything
+
+`bootstrap/install.sh` applies one Application by hand, `root`. Everything else is found from git
+(the "app of apps" pattern):
+
+```
+bootstrap/root-app.yaml            applied once by hand
+└── platform/argocd/               one Application per file
+    ├── argocd.yaml                Argo CD's own Helm chart (values.yaml in the same folder)
+    ├── projects.yaml              → argocd/projects/
+    ├── applicationsets.yaml       → argocd/applicationsets/
+    │   └── event-network-hub.yaml → one Application per apps/event-network-hub/overlays/<env>
+    └── external-secrets.yaml      → ESO Helm chart, then platform/external-secrets/config/
+```
+
+The two `argocd` folders hold different things:
+
+- `platform/argocd/` holds **Applications**: what Argo CD runs. Add a file here to add a platform component.
+- `argocd/` holds Argo CD **objects that aren't Applications**: AppProjects (permissions) and ApplicationSets
+  (templates that generate Applications).
+
+Don't rename `platform/argocd/`. The `root` Application lives only in the cluster (applied by hand) and
+points at that path, so a rename needs `bootstrap/root-app.yaml` applied again. If the order is wrong,
+root's `prune: true` removes the child Applications.
+
+Prune is off for `argocd`, `external-secrets`, `argocd-projects` and `argocd-applicationsets`: removing
+one of them from git would cascade to everything built on it, so leftovers are removed by hand.
 
 An environment's folder name is used as its namespace. It must match the namespace of the app's Pod Identity
 association in Terraform-platform (`development` today).
@@ -79,7 +107,7 @@ Based on the Argo CD, Crossplane, Backstage and AWS EKS documentation.
 
 **Environments**
 - [ ] Production on its own cluster (its own AWS account). Use an ApplicationSet cluster generator with labelled cluster secrets ([cluster bootstrapping](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/))
-- [ ] Promotion by pull request: copy the image tag from one `envs/` folder to the next
+- [ ] Promotion by pull request: copy the image tag from one `overlays/` folder to the next
 - [ ] Image tags are commit SHAs, never `latest`; chart versions pinned
 
 **Platform**

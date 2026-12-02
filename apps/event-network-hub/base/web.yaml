@@ -4,7 +4,7 @@
 # only ever talks to one origin (frontend/nginx.conf).
 #
 # The Service keeps port 5173 (the old Vite dev server's) so the
-# port-forward command and APP_PUBLIC_URL in envs/development don't change.
+# port-forward command and APP_PUBLIC_URL in overlays/development don't change.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

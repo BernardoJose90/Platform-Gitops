@@ -7,7 +7,7 @@ metadata:
   name: apps
   namespace: argocd
 spec:
-  description: Application workloads (apps/<app>/envs/<env>)
+  description: Application workloads (apps/<app>/overlays/<env>)
   sourceRepos:
     - https://github.com/BernardoJose90/Platform-Gitops.git
   destinations:

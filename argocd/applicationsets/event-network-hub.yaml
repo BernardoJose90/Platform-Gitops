@@ -1,4 +1,4 @@
-# One Application per apps/event-network-hub/envs/<env> folder; the folder
+# One Application per apps/event-network-hub/overlays/<env> folder; the folder
 # name is the namespace.
 #
 # staging and production are excluded while their folders are still empty
@@ -18,10 +18,10 @@ spec:
         repoURL: https://github.com/BernardoJose90/Platform-Gitops.git
         revision: main
         directories:
-          - path: apps/event-network-hub/envs/*
-          - path: apps/event-network-hub/envs/staging
+          - path: apps/event-network-hub/overlays/*
+          - path: apps/event-network-hub/overlays/staging
             exclude: true
-          - path: apps/event-network-hub/envs/production
+          - path: apps/event-network-hub/overlays/production
             exclude: true
   template:
     metadata:
