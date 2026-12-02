@@ -41,7 +41,7 @@ spec:
             - configMapRef:
                 name: backend-config
             # DB_HOST and DB_SECRET_ARN, synced from Parameter Store by
-            # External Secrets Operator (envs/<env>/externalsecret.yaml).
+            # External Secrets Operator (overlays/<env>/externalsecret.yaml).
             # Not optional: the pod waits to start until ESO has created it.
             - secretRef:
                 name: event-network-hub-db
