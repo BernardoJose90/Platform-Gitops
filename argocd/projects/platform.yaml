@@ -12,6 +12,8 @@ spec:
     - https://argoproj.github.io/argo-helm
     # External Secrets Operator (platform/argocd/external-secrets.yaml).
     - https://charts.external-secrets.io
+    # ExternalDNS (platform/argocd/external-dns.yaml).
+    - https://kubernetes-sigs.github.io/external-dns
   destinations:
     - namespace: '*'
       server: https://kubernetes.default.svc

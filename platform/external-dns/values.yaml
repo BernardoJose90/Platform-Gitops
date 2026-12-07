@@ -1,0 +1,55 @@
+# Helm values for the external-dns chart (platform/argocd/external-dns.yaml).
+#
+# Creates a Route53 record for every Ingress host under
+# preview.platformprojectsolutions.com, and deletes it when the Ingress is
+# removed. That zone lives in the development account (Terraform-platform:
+# aws_route53_zone.preview); the root domain is in production and is never
+# touched from here.
+#
+# AWS access: Terraform-platform's module.external_dns_pod_identity binds
+# the external-dns service account in the external-dns namespace to a role
+# that can only change records in the preview zone. Renaming either side
+# silently removes that access.
+
+serviceAccount:
+  create: true
+  name: external-dns
+
+provider:
+  name: aws
+
+# Pod Identity supplies credentials but not a region, and the AWS SDK
+# needs one even though Route53 itself is global.
+env:
+  - name: AWS_DEFAULT_REGION
+    value: eu-west-2
+
+# Only Ingresses: every preview is exposed through one, and ignoring
+# Services means a LoadBalancer Service can never claim a hostname.
+sources:
+  - ingress
+
+# Second safety net next to the IAM scoping: ExternalDNS ignores every
+# other zone and hostname.
+domainFilters:
+  - preview.platformprojectsolutions.com
+
+extraArgs:
+  - --aws-zone-type=public
+
+# sync: deletes a preview's record when its Ingress goes away, so torn-down
+# previews don't leave hostnames pointing at nothing.
+policy: sync
+
+# Ownership marker written as a TXT record next to each record it creates.
+# ExternalDNS only ever changes or deletes records carrying its own marker,
+# so anything added to the zone by hand is left alone.
+registry: txt
+txtOwnerId: dev-eks
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
