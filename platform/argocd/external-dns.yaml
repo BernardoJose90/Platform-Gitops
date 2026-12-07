@@ -1,0 +1,39 @@
+# ExternalDNS: turns each Ingress host under preview.platformprojectsolutions.com
+# into a Route53 record in the development account's preview zone, so a
+# preview environment gets its hostname without anyone touching DNS.
+#
+# AWS access: Terraform-platform's module.external_dns_pod_identity binds
+# the external-dns service account in the external-dns namespace (pinned
+# in values.yaml) to a role that can change only the preview zone.
+#
+# To upgrade, change targetRevision. Chart versions:
+# https://github.com/kubernetes-sigs/external-dns/releases
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: external-dns
+  namespace: argocd
+spec:
+  project: platform
+  sources:
+    - repoURL: https://kubernetes-sigs.github.io/external-dns
+      chart: external-dns
+      targetRevision: 1.24.0
+      helm:
+        releaseName: external-dns
+        valueFiles:
+          - $values/platform/external-dns/values.yaml
+    - repoURL: https://github.com/BernardoJose90/Platform-Gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-dns
+  syncPolicy:
+    automated:
+      selfHeal: true
+      # No CRDs here, so pruning is safe. DNS records themselves are not
+      # Kubernetes objects and aren't affected by pruning.
+      prune: true
+    syncOptions:
+      - CreateNamespace=true

@@ -26,7 +26,7 @@ platform/                       Cluster add-ons, one folder each (Helm values + 
 ├── aws-load-balancer-controller/  Ingress → ALB
 ├── karpenter/                  Node autoscaling (AWS side is in Terraform-platform)
 ├── cert-manager/               TLS certificates (optional if ACM is used)
-├── external-dns/               Route53 records from Ingress hosts (optional)
+├── external-dns/               Route53 records for Ingress hosts under preview.<domain>
 ├── monitoring/                 Metrics, logs, alerts
 ├── policy/                     Admission policies (Kyverno or Gatekeeper)
 └── backstage/                  Backstage deployment (its source code lives in its own repo)
@@ -53,7 +53,8 @@ bootstrap/root-app.yaml            applied once by hand
     ├── projects.yaml              → argocd/projects/
     ├── applicationsets.yaml       → argocd/applicationsets/
     │   └── event-network-hub.yaml → one Application per apps/event-network-hub/overlays/<env>
-    └── external-secrets.yaml      → ESO Helm chart, then platform/external-secrets/config/
+    ├── external-secrets.yaml      → ESO Helm chart, then platform/external-secrets/config/
+    └── external-dns.yaml          → ExternalDNS Helm chart (platform/external-dns/values.yaml)
 ```
 
 The two `argocd` folders hold different things:
@@ -82,7 +83,7 @@ Each step is its own pull request and is checked on the cluster before the next 
 1. `bootstrap/`, `argocd/projects/`, `platform/argocd/`
 2. `.github/workflows/` (validation)
 3. `platform/aws-load-balancer-controller/`, `platform/karpenter/`
-4. `platform/external-secrets/`
+4. `platform/external-secrets/`, `platform/external-dns/`
 5. `apps/event-network-hub/` (development) + `argocd/applicationsets/`
 6. Image tag bump workflow
 7. `platform/crossplane/` → `crossplane-providers/` → `crossplane-compositions/`
