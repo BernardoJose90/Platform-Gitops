@@ -26,13 +26,13 @@ resources:
 images:
   - name: backend
     newName: 613993872109.dkr.ecr.eu-west-2.amazonaws.com/event-network-hub
-    newTag: backend-c1186f3baa5346e6d32613dd306fb43f4a56d314
+    newTag: backend-34911430ea46ff624511117571d118e6882abfdb
   - name: web
     newName: 613993872109.dkr.ecr.eu-west-2.amazonaws.com/event-network-hub
-    newTag: web-c1186f3baa5346e6d32613dd306fb43f4a56d314
+    newTag: web-34911430ea46ff624511117571d118e6882abfdb
   - name: gotenberg
     newName: 613993872109.dkr.ecr.eu-west-2.amazonaws.com/event-network-hub
-    newTag: gotenberg-c1186f3baa5346e6d32613dd306fb43f4a56d314
+    newTag: gotenberg-34911430ea46ff624511117571d118e6882abfdb
 
 configMapGenerator:
   - name: backend-config
